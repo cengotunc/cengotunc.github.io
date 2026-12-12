@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.cengotunc.sakinbirakma",
+        "sha256_cert_fingerprints": ["33:3C:33:DC:9A:84:72:68:55:35:EA:EC:D3:FF:A5:61:90:FF:93:5A:1D:F7:28:72:0E:F9:18:DD:CE:8D:1B:52"]
+      }
+    }]
