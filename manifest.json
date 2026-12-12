@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Sakın Bırakma",
+  "short_name": "Sakın Bırakma",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffd23f",
+  "theme_color": "#ffd23f",
+  "icons": [
+    {
+      "src": "sakin-birakma-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
