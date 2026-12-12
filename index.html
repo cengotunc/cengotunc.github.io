@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffd23f">
+<title>Sakın Bırakma</title>
+<meta name="claude:search" content="Telefonda oynanan, birden çok kişinin aynı anda yarışabildiği argolu bir parmak oyunu. Büyük tuşu basılı tuttukça süre ve puan artar, parmağını çekince oyun biter. Reaksiyon ve şaka oyunu.">
+<style>
+:root{box-sizing:border-box;--bg:#ffd23f;--ink:#1c1b3a;--btn:#e8335a;--on:#fff;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b3a;--ink:#ffd23f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1b3a;--ink:#ffd23f;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+#puan{font-size:18vw;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+#msg{font-size:1.6rem;font-weight:800;min-height:5rem;padding:0 20px}
+#tus{width:min(70vw,45vh);aspect-ratio:1;border-radius:50%;border:0;background:var(--btn);color:var(--on);font:900 2.2rem system-ui,sans-serif;box-shadow:0 14px 0 var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+#tus.basili{transform:translateY(10px);box-shadow:0 4px 0 var(--ink)}
+#giris{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;z-index:2}
+#giris[hidden]{display:none}
+#giris h1{margin:0;font-size:2rem}
+#giris button,#ad{font:800 1.3rem system-ui,sans-serif;padding:14px;width:min(80vw,300px);border-radius:14px;border:3px solid var(--ink)}
+#giris button{background:var(--btn);color:#fff}
+#liste{margin:0;padding:0;list-style:none;font-weight:700;max-height:18vh;overflow:auto}
+</style>
+</head>
+<body>
+<div id="giris">
+<div style="font-size:2.6rem;font-weight:900">Sakın Bırakma</div>
+<h1 id="soru">G*tüne güveniyor musun?</h1>
+<input id="ad" maxlength="14" placeholder="Adın" aria-label="Adın">
+<button id="evet">Evet</button><button id="hayir">Hayır</button>
+</div>
+<div><div id="puan">0</div><div id="rekor">Rekor: 0</div></div>
+<div id="msg" aria-live="polite">Tuşa bas ve elini çekme!</div>
+<button id="tus">BAS</button>
+<ul id="liste" aria-label="Oyuncular"></ul>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+const t=document.getElementById('tus'),p=document.getElementById('puan'),m=document.getElementById('msg'),r=document.getElementById('rekor');
+let bas=0,id=0,rekor=0,aktif=false;
+try{rekor=+localStorage.getItem('rekor')||0}catch(e){}
+r.textContent='Rekor: '+rekor;
+const skor=()=>Math.floor((performance.now()-bas)/100);
+function don(){const s=skor();p.textContent=s;
+const dk=s/600;
+while(dk>=sonraki){sira++;sonraki+=[2,1,3,1][(sira-1)%4];lafZamani=s}
+m.textContent=sira&&s-lafZamani<150?LAF[(sira-1)%LAF.length]:'Sakın bırakma! 😏';
+yayinla(s,true);id=requestAnimationFrame(don)}
+const LAF=`Boş adam, işin yok mu?
+G*ri zek*lı hâlâ basılı tutuyor
+Parmağın kök salacak
+Annen görse ne derdi?
+Bunu CV’ne yazarsın artık
+Git bir çay koy bari
+Telefon senden sıkıldı
+Hayat akıp gidiyor, sen tuştasın
+Bu azimle okul biterdi
+Parmağın sendika kurdu
+Arkadaşların seni unuttu
+Tebrikler, hiçbir şey kazandın
+Ekran senden utanıyor
+Komşu bile merak etti
+Bu kadar boş vakit nereden?
+Baban fatura öderken sen bu
+Parmağın mola istiyor
+Şarjın ağlıyor
+Bir hobi edin
+Tuş: beni rahat bırak
+Ciddi misin sen?
+Ödül falan yok, söyleyeyim
+Hâlâ mı buradasın?
+Dünya döndü, sen dönmedin
+Bu sabırla balık tutulurdu
+Patronun bunu görmesin
+Dersin yok muydu senin?
+Parmak kasın olimpiyata hazır
+Yemek yandı, haberin olsun
+Su iç bari, inatçı
+İnadın inat, aklın nerede?
+Eşek bile bu kadar inat etmez
+Tuvaletin gelmedi mi?
+Sevgilin mesaj attı, göremiyorsun
+Olmayan sevgilin de merak etti
+Bu rekoru kimse sormayacak
+Tarihe geçtin: boşluk tarihine
+Kedin bile daha meşgul
+Bir bitki senden üretken
+Parmağın emeklilik istiyor
+Saat kaç oldu, bakamıyorsun
+Burnun kaşınıyor, değil mi?
+Şimdi kaşındı işte
+Öbür elinle ne yapıyorsun?
+Göz kırpmayı unutma
+Sırtın kambur oldu
+Ailen seninle konuşmak istiyor
+Bu işin maaşı yok
+Sigortan da yok
+Vazgeçmek de bir erdemdir
+Bırak, kimseye söylemem
+Yemin ederim bir şey çıkmayacak
+Son sürpriz: sürpriz yok
+Az kaldı... şaka, sonu yok
+Tuşla nikâh mı kıyacaksın?
+Telefon ısındı, sen hâlâ soğukkanlı
+Bu parmakla neler yapılırdı
+Bir kitap bitirirdin
+Yeni bir dil öğrenirdin
+Spora gitseydin keşke
+Odanı toplasaydın bari
+Bulaşıklar seni bekliyor
+Çamaşır makinede kaldı
+Çöpü kim atacak?
+Fatura günü geçti
+Otobüsü kaçırdın
+Çay soğudu
+Pizza siparişin kapıda
+Kapı çaldı, bakmayacak mısın?
+Mahalle seni konuşuyor
+Haberlere çıkacaksın: işsiz kahraman
+Guinness aradı, kapattılar
+Nobel komitesi ilgilenmiyor
+Uzaylılar bile anlamadı
+Bilim insanları şaşkın
+Doktorun bunu onaylamaz
+Parmak izin silindi
+Tırnağın uzadı
+Sakalın uzadı
+Mevsim değişti
+Yaş günün geçti
+Torunlarına anlatırsın
+Torunların utanır
+Müzeye heykelin dikilecek
+Adı: Boş İşler Anıtı
+İnternet faturasına yazık
+Elektriğe yazık
+Parmağına yazık
+Sana da yazık
+İyi misin sen gerçekten?
+Biri şuna dur desin
+Peki, saygı duymaya başladım
+Hayır, duymadım
+Efsane mi, deli mi?
+İkisi de
+Artık tuş seni tutuyor
+Geri dönüşü yok bunun
+Bu noktada bırakılmaz
+Bırakırsan hepsi boşa
+Zaten boşaydı
+Kral sensin, tahtın tuş
+Tacını al, evine git
+Hâlâ gitmedin
+Ben yoruldum, sen yorulmadın`.split('\n');
+let sira=0,sonraki=1,lafZamani=0,kilit=null;
+function basla(){if(aktif)return;aktif=true;sira=0;sonraki=1;LAF.sort(()=>Math.random()-.5);navigator.wakeLock?.request('screen').then(k=>kilit=k).catch(()=>{});bas=performance.now();t.classList.add('basili');t.textContent='TUT';don()}
+function bitir(){if(!aktif)return;aktif=false;kilit?.release().catch(()=>{});cancelAnimationFrame(id);const s=skor();p.textContent=s;
+if(s>rekor){rekor=s;try{localStorage.setItem('rekor',s)}catch(e){}r.textContent='Rekor: '+s}
+m.textContent='Seni pis or*spu! 😂 Elini çektin!';yayinla(s,false);t.classList.remove('basili');t.textContent='TEKRAR'}
+t.addEventListener('pointerdown',e=>{t.setPointerCapture(e.pointerId);basla()});
+['pointerup','pointercancel','lostpointercapture','blur'].forEach(a=>t.addEventListener(a,bitir));
+t.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();basla()}});
+t.addEventListener('keyup',bitir);
+t.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bitir()});
+const $=i=>document.getElementById(i);
+let oda=null,son=0;
+function yayinla(s,tutuyor){if(!oda)return;const n=performance.now();if(tutuyor&&n-son<200)return;son=n;
+oda.presence({ad:$('ad').value.trim()||'Oyuncu',s,tutuyor}).catch(()=>{})}
+$('evet').onclick=()=>{$('giris').hidden=true;yayinla(0,false)};
+$('hayir').onclick=()=>{$('soru').textContent='Seni pis or*spu!';$('hayir').textContent='Tekrar sor';
+$('hayir').onclick=()=>location.reload();$('evet').hidden=true;$('ad').hidden=true};
+(async()=>{try{
+firebase.initializeApp({apiKey:"AIzaSyD2ZJ9jTMtM5UN6xvbe-dvVJ4sTQMg2XqQ",authDomain:"project-921189496252192583.firebaseapp.com",databaseURL:"https://project-921189496252192583-default-rtdb.europe-west1.firebasedatabase.app",projectId:"project-921189496252192583",appId:"1:188675369347:web:b0aad5884873feccdcaeb6"});
+const {user}=await firebase.auth().signInAnonymously();
+const db=firebase.database(),ben=db.ref('oyuncular/'+user.uid);
+db.ref('.info/connected').on('value',v=>{if(!v.val())return;ben.onDisconnect().remove();
+oda={presence:d=>ben.set(d)};if($('giris').hidden&&!aktif)yayinla(+p.textContent,false)});
+db.ref('oyuncular').on('value',v=>{const l=$('liste');l.textContent='';
+Object.entries(v.val()||{}).sort((x,y)=>y[1].s-x[1].s).slice(0,50).forEach(([id,o])=>{const li=document.createElement('li');
+li.textContent=(o.tutuyor?'👆 ':'✋ ')+String(o.ad).slice(0,14)+(id===user.uid?' (sen)':'')+': '+(+o.s||0);l.append(li)})});
+}catch(e){$('liste').textContent='Çevrimdışı mod';console.error(e)}})();
+</script>
+</body>
+</html>
